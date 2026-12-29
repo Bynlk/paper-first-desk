@@ -65,20 +65,44 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(out["verdict"], "BLOCKED")
         self.assertTrue(any("outlier" in p for b in out["blocked"] for p in b["problems"]))
 
-    def test_check_data_blocks_empty_csv_and_empty_file(self):
-        header_only = os.path.join(self.dir, "header_only.csv")
-        with open(header_only, "w", newline="", encoding="utf-8") as fh:
-            fh.write("timestamp,symbol,open,high,low,close,volume,source\n")
-        code, out = run("check-data", header_only)
-        self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
-        self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
+    def test_check_data_flags_out_of_order_timestamps_per_symbol(self):
+        disordered = os.path.join(self.dir, "disordered.csv")
+        with open(disordered, "w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["timestamp", "symbol", "open", "high", "low", "close", "volume", "source"])
+            writer.writerow(["2024-01-01", "AAA", 100, 101, 99, 100, 1000, "synthetic-test"])
+            writer.writerow(["2024-01-03", "AAA", 100, 101, 99, 100, 1000, "synthetic-test"])
+            writer.writerow(["2024-01-02", "AAA", 100, 101, 99, 100, 1000, "synthetic-test"])
+        code, out = run("check-data", disordered)
+        self.assertEqual((code, out["verdict"]), (2, "BLOCKED"))
+        self.assertEqual(out["blocked"][0]["row"], 2)
+        self.assertTrue(any("timestamps out of order for AAA" in p for p in out["blocked"][0]["problems"]))
 
-        empty_file = os.path.join(self.dir, "empty.csv")
-        with open(empty_file, "w", newline="", encoding="utf-8") as fh:
-            pass
-        code, out = run("check-data", empty_file)
-        self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
-        self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
+        interleaved = os.path.join(self.dir, "interleaved.csv")
+        with open(interleaved, "w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["timestamp", "symbol", "open", "high", "low", "close", "volume", "source"])
+            writer.writerow(["2024-01-01", "AAA", 100, 101, 99, 100, 1000, "synthetic-test"])
+            writer.writerow(["2024-01-05", "BBB", 200, 201, 199, 200, 1000, "synthetic-test"])
+            writer.writerow(["2024-01-02", "AAA", 100, 101, 99, 100, 1000, "synthetic-test"])
+            writer.writerow(["2024-01-06", "BBB", 200, 201, 199, 200, 1000, "synthetic-test"])
+        code, out = run("check-data", interleaved)
+        self.assertEqual((code, out["verdict"]), (0, "CLEAN"))
+
+        def test_check_data_blocks_empty_csv_and_empty_file(self):
+                header_only = os.path.join(self.dir, "header_only.csv")
+                with open(header_only, "w", newline="", encoding="utf-8") as fh:
+                    fh.write("timestamp,symbol,open,high,low,close,volume,source\n")
+                code, out = run("check-data", header_only)
+                self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
+                self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
+            
+                empty_file = os.path.join(self.dir, "empty.csv")
+                with open(empty_file, "w", newline="", encoding="utf-8") as fh:
+                    pass
+                code, out = run("check-data", empty_file)
+                self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
+                self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
 
     def test_backtest_walk_forward_and_trial_log(self):
         prices = os.path.join(self.dir, "prices.csv")
