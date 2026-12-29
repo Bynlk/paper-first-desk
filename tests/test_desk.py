@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from datetime import date, timedelta
 
+from scripts.desk import pass_mark
+
 DESK = os.path.join(os.path.dirname(__file__), "..", "scripts", "desk.py")
 
 
@@ -130,6 +132,14 @@ class DeskTest(unittest.TestCase):
         code, out = run("judge", "--t-stat", "4.5", "--trials", "10",
                         "--sharpe", "1.2", "--buyhold-sharpe", "0.8", "--trades", "150")
         self.assertEqual((code, out["verdict"]), (0, "ACCEPTED"))
+
+    def test_pass_mark_is_monotonic_and_pinned_at_trial_counts(self):
+        trial_counts = [0, 1, 5, 12, 50, 200]
+        marks = [pass_mark(trials) for trials in trial_counts]
+        self.assertEqual(marks, sorted(marks))
+        self.assertEqual(marks[:4], [3.0, 3.0, 3.0, 3.0])
+        self.assertAlmostEqual(pass_mark(50), 3.090232, places=5)
+        self.assertAlmostEqual(pass_mark(200), 3.480756, places=5)
 
     def order(self, **overrides):
         base = {"order_id": "ord-1", "symbol": "DEMO", "side": "buy",
