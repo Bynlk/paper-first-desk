@@ -65,6 +65,14 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(out["verdict"], "BLOCKED")
         self.assertTrue(any("outlier" in p for b in out["blocked"] for p in b["problems"]))
 
+    def test_check_data_accepts_utf8_bom(self):
+        path = os.path.join(self.dir, "bom.csv")
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            fh.write("\ufefftimestamp,symbol,open,high,low,close,volume,source\n")
+            fh.write("2024-01-01,DEMO,100,101,99,100,1000,synthetic-test\n")
+        code, out = run("check-data", path)
+        self.assertEqual((code, out["verdict"], out["rows_checked"]), (0, "CLEAN", 1))
+
     def test_check_data_flags_out_of_order_timestamps_per_symbol(self):
         disordered = os.path.join(self.dir, "disordered.csv")
         with open(disordered, "w", newline="", encoding="utf-8") as fh:
