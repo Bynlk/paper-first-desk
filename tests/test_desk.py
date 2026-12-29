@@ -97,12 +97,12 @@ class DeskTest(unittest.TestCase):
                 self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
                 self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
             
-                    empty_file = os.path.join(self.dir, "empty.csv")
-                    with open(empty_file, "w", newline="", encoding="utf-8") as fh:
-                        pass
-                    code, out = run("check-data", empty_file)
-                    self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
-                    self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
+                empty_file = os.path.join(self.dir, "empty.csv")
+                with open(empty_file, "w", newline="", encoding="utf-8") as fh:
+                    pass
+                code, out = run("check-data", empty_file)
+                self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
+                self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
 
     def test_backtest_walk_forward_and_trial_log(self):
         prices = os.path.join(self.dir, "prices.csv")
