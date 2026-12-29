@@ -13,6 +13,7 @@ import csv
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -24,8 +25,11 @@ PAIRS = {
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "ai-trading-desk/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"Could not fetch {url}: {exc}") from exc
 
 
 def binance_rows(symbol, pair, limit):
@@ -81,8 +85,12 @@ def main(argv=None):
                                         f"known: {sorted(PAIRS)}"}))
             return 2
         b_pair, k_pair, k_key = PAIRS[symbol]
-        primary += binance_rows(symbol, b_pair, args.limit)
-        second += kraken_rows(symbol, k_pair, k_key)
+        try:
+            primary += binance_rows(symbol, b_pair, args.limit)
+            second += kraken_rows(symbol, k_pair, k_key)
+        except RuntimeError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
 
     p_path = os.path.join(args.out_dir, "crypto_daily_binance.csv")
     s_path = os.path.join(args.out_dir, "crypto_daily_kraken.csv")
