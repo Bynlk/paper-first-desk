@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.env
+# Local paper projects and their data never belong in the repo
+projects/
+reports/
+trials.csv
+/config.json
+KILL
+*.log
+.DS_Store
