@@ -91,11 +91,11 @@ class DeskTest(unittest.TestCase):
 
         def test_check_data_blocks_empty_csv_and_empty_file(self):
                 header_only = os.path.join(self.dir, "header_only.csv")
-                    with open(header_only, "w", newline="", encoding="utf-8") as fh:
-                        fh.write("timestamp,symbol,open,high,low,close,volume,source\n")
-                    code, out = run("check-data", header_only)
-                    self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
-                    self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
+                with open(header_only, "w", newline="", encoding="utf-8") as fh:
+                    fh.write("timestamp,symbol,open,high,low,close,volume,source\n")
+                code, out = run("check-data", header_only)
+                self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
+                self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
             
                     empty_file = os.path.join(self.dir, "empty.csv")
                     with open(empty_file, "w", newline="", encoding="utf-8") as fh:
