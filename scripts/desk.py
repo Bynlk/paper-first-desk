@@ -150,6 +150,15 @@ def cmd_init(args):
 
 def cmd_check_data(args):
     rows = read_rows(args.csv)
+    if not rows:
+        return emit({
+            "rows_checked": 0,
+            "second_source_rows_compared": 0,
+            "blocked": [{"row": None, "key": None, "problems": ["no data rows"]}],
+            "confirmed_outliers": [],
+            "second_source_disagreements": [],
+            "verdict": "BLOCKED",
+        }, 2)
     blocked = []
     seen = set()
     closes_by_symbol = {}
