@@ -89,7 +89,7 @@ class DeskTest(unittest.TestCase):
         code, out = run("check-data", interleaved)
         self.assertEqual((code, out["verdict"]), (0, "CLEAN"))
 
-            def test_check_data_blocks_empty_csv_and_empty_file(self):
+        def test_check_data_blocks_empty_csv_and_empty_file(self):
                 header_only = os.path.join(self.dir, "header_only.csv")
                     with open(header_only, "w", newline="", encoding="utf-8") as fh:
                         fh.write("timestamp,symbol,open,high,low,close,volume,source\n")
