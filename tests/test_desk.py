@@ -114,6 +114,25 @@ class DeskTest(unittest.TestCase):
                 self.assertEqual((code, out["verdict"], out["rows_checked"]), (2, "BLOCKED", 0))
                 self.assertTrue(any("no data rows" in p for b in out["blocked"] for p in b["problems"]))
 
+    def test_backtest_rejects_invalid_costs_before_reading_data(self):
+        for flag in ("--fee-bps", "--slippage-bps"):
+            for value in ("-10", "nan", "inf"):
+                with self.subTest(flag=flag, value=value):
+                    proc = subprocess.run([sys.executable, DESK, "backtest",
+                                           "missing.csv", flag, value],
+                                          capture_output=True, text=True)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertIn("finite non-negative number", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+
+    def test_backtest_accepts_zero_costs(self):
+        prices = os.path.join(self.dir, "prices.csv")
+        write_prices(prices, trending_closes())
+        code, out = run("backtest", prices, "--fee-bps", "0", "--slippage-bps", "0")
+        self.assertEqual(code, 0)
+        self.assertEqual(out["fee_bps_per_side"], 0)
+        self.assertEqual(out["slippage_bps_per_side"], 0)
+
     def test_backtest_walk_forward_and_trial_log(self):
         prices = os.path.join(self.dir, "prices.csv")
         write_prices(prices, trending_closes())

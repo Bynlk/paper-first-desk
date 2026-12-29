@@ -674,6 +674,13 @@ def cmd_brief(args):
 
 # ---------------------------------------------------------------- main
 
+def nonnegative_cost(value):
+    cost = float(value)
+    if not math.isfinite(cost) or cost < 0:
+        raise argparse.ArgumentTypeError("cost must be a finite non-negative number")
+    return cost
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -695,7 +702,7 @@ def main(argv=None):
     p.add_argument("--strategy", choices=["trend", "reversal"], default="trend")
     p.add_argument("--fast", type=int, default=20); p.add_argument("--slow", type=int, default=100)
     p.add_argument("--dip-pct", type=float, default=5.0); p.add_argument("--hold-days", type=int, default=5)
-    p.add_argument("--fee-bps", type=float, default=10); p.add_argument("--slippage-bps", type=float, default=5)
+    p.add_argument("--fee-bps", type=nonnegative_cost, default=10); p.add_argument("--slippage-bps", type=nonnegative_cost, default=5)
     p.add_argument("--train-days", type=int, default=365); p.add_argument("--check-days", type=int, default=90)
     p.add_argument("--gap-days", type=int, default=5)
     p.add_argument("--periods-per-year", type=int, default=365)
